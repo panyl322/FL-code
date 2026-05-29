@@ -1,0 +1,27 @@
+digraph Tech_Route {
+	dpi=300 rankdir=TB
+	node [color="#2b78e4" fillcolor="#f4f9fc" fontcolor="#333333" fontname="Microsoft YaHei" margin=0.3 shape=rect style="filled,bold"]
+	edge [color="#666666" fontname="Microsoft YaHei" fontsize=10]
+	Agent [label="多智能体节点
+(异构数据源)"]
+	Step1 [label="第一步：安全准入控制
+(CP-ABE 与 自适应稀疏)"]
+	Step2 [label="第二步：自私行为识别
+(因果推断 IPW补偿)"]
+	Step3 [label="第三步：恶意行为识别
+(深层自编码器重构)"]
+	Agg [label="安全聚合节点"]
+	node [color="#4caf50" fillcolor="#f4fbf4"]
+	Fail [label="标记异常 -> 实时拦截"]
+	Success [label="完成模型更新 (任务闭环)"]
+	Agent -> Step1 [label=" 1. 提交接入请求与属性凭证 "]
+	Agent -> Step2 [label=" 2. 上传稀疏参数 uit " style=dashed]
+	Step1 -> Step2 [label=" 验证通过 (建立连接) "]
+	Step1 -> Fail [label=" 验证失败 (非法接入) "]
+	Step2 -> Step3 [label=" 真实努力度达标 "]
+	Step2 -> Fail [label=" 努力度极低 (判定自私) "]
+	Step3 -> Agg [label=" 验证通过 (结构正常) "]
+	Step3 -> Fail [label=" 重构误差极大 (判定恶意) "]
+	Agg -> Success [label=" 同步安全聚合结果 " style=dashed]
+	Fail -> Agent [label=" 阻断节点并重启流程 " style=dashed]
+}

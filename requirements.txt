@@ -1,0 +1,14 @@
+# Federated Learning Project Requirements
+# Python 3.11 + CUDA 12.8
+#
+# Note: torch and torchvision are already installed in your environment
+# If you need to install them, use:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+
+numpy==1.26.4
+scipy==1.12.0
+scikit-learn==1.4.0
+matplotlib==3.8.3
+tensorboardX==2.6.2.2
+torchsummary==1.5.1
+Pillow==10.2.0

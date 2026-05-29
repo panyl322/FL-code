@@ -1,0 +1,693 @@
+from utils_general import *
+from utils_general import *
+from Methods import *
+data_path = 'Folder/'
+# Dataset initialization
+
+########
+# For 'CIFAR100' experiments
+#     - Change the dataset argument from CIFAR10 to CIFAR100.
+########
+# For 'mnist' experiments
+#     - Change the dataset argument from CIFAR10 to mnist.
+########
+# For 'emnist' experiments
+#     - Download emnist dataset from (https://www.nist.gov/itl/products-and-services/emnist-dataset) as matlab format and unzip it in "Data/Raw/" folder.
+#     - Change the dataset argument from CIFAR10 to emnist.
+########
+# For Shakespeare experiments
+# First generate dataset using LEAF Framework and set storage_path to the data folder
+# storage_path = 'LEAF/shakespeare/data/'
+#     - In IID use
+
+# name = 'shakepeare'
+# data_obj = ShakespeareObjectCrop(storage_path, dataset_prefix)
+
+#     - In non-IID use
+# name = 'shakepeare_nonIID'
+# data_obj = ShakespeareObjectCrop_noniid(storage_path, dataset_prefix)
+#########
+
+########
+# For FEMNIST experiments
+# Generate the dataset with LEAF/femnist/preprocess.sh and set storage_path
+# storage_path = 'LEAF/femnist/data/'
+# name = 'femnist_experiment'
+# data_obj = FEMNISTObject(storage_path, name, n_client=100)
+# model_name = 'femnist'
+########
+
+
+# Generate IID or Dirichlet distribution
+# IID
+n_client = 500
+# data_obj = DatasetObject(dataset='CIFAR10', n_client=n_client, rule='iid', unbalanced_sgm=0)
+storage_path = 'LEAF/shakespeare/data/'
+dataset_prefix = 'shakepeare_nonIID'
+data_obj = ShakespeareObjectCrop_noniid(storage_path, dataset_prefix, n_client=n_client)
+n_client = data_obj.n_client
+###
+model_name         = 'shakes_LSTM' # Model type
+suffix = model_name
+com_amount         = 1000
+save_period        = 1000
+weight_decay       = 1e-3
+batch_size         = 50
+act_prob           = 0.02
+lr_decay_per_round = 1
+epoch              = 5
+learning_rate      = 0.8
+print_per          = 2
+
+# Model function
+model_func = lambda : client_model(model_name)
+init_model = model_func()
+# Initalise the model for all methods or load it from a saved initial model
+if not os.path.exists('%sModel/%s/%s_init_mdl.pt' %(data_path, data_obj.name, model_name))):
+        if not os.path.exists('%sModel/%s/' %(data_path, data_obj.name)):
+            print("Create a new directory")
+            os.mkdir('%sModel/%s/' %(data_path, data_obj.name))
+            torch.save(init_model.state_dict(), '%sModel/%s/%s_init_mdl.pt' %(data_path, data_obj.name, model_name)))
+        else:
+            # Load model
+            init_model.load_state_dict(torch.load('%sModel/%s/%s_init_mdl.pt' %(data_path, data_obj.name, model_name)))
+# if not os.path.exists('Output/%s/%s_init_mdl.pt' %(data_obj.name, model_name))):
+#     print("New directory!")
+#     os.mkdir('Output/%s/' %(data_obj.name))
+#     torch.save(init_model.state_dict(), 'Output/%s/%s_init_mdl.pt' %(data_obj.name, model_name)))
+# else:
+#     # Load model
+#     init_model.load_state_dict(torch.load('Output/%s/%s_init_mdl.pt' %(data_obj.name, model_name)))    
+    
+# Methods    
+####
+# print('FedAKL')
+#
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# beta = 0.1
+# T = 4.0
+#
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedAKL(data_obj=data_obj, act_prob=act_prob,
+#                                                                   learning_rate=learning_rate,
+#                                                                   batch_size=batch_size, epoch=epoch,
+#                                                                   com_amount=com_amount,
+#                                                                   print_per=print_per,
+#                                                                   weight_decay=weight_decay,
+#                                                                   model_func=model_func,
+#                                                                   init_model=init_model,init_guide_model=init_guide_model,alpha_coef=alpha_coef, beta=beta, T=T, feat_s_pre=feat_s_pre, feat_t_pre=feat_t_pre,
+#                                                                   sch_step=1, sch_gamma=1,
+#                                                                   save_period=save_period,
+#                                                                   suffix=suffix, trial=False,
+#                                                                   data_path=data_path,
+#                                                                   lr_decay_per_round=lr_decay_per_round)
+
+# print('FedGKD')
+#
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+#
+# [avg_cld_mdls, tst_cur_cld_perf] = train_FedGKD(data_obj=data_obj, act_prob=act_prob,
+#                                                                   learning_rate=learning_rate,
+#                                                                   batch_size=batch_size, epoch=epoch,
+#                                                                   com_amount=com_amount, print_per=print_per,
+#                                                                   weight_decay=weight_decay,
+#                                                                   model_func=model_func, init_model=init_model,
+#                                                                   alpha_coef=alpha_coef,
+#                                                                   sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                   suffix=suffix, trial=False,
+#                                                                   data_path=data_path,
+#                                                                   lr_decay_per_round=lr_decay_per_round)
+
+####
+#
+# print('FedALS')
+#
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# beta = 0.1
+# T = 4.0
+#
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedALS(data_obj=data_obj, act_prob=act_prob,
+#                                                                   learning_rate=learning_rate,
+#                                                                   batch_size=batch_size, epoch=epoch,
+#                                                                   com_amount=com_amount,
+#                                                                   print_per=print_per,
+#                                                                   weight_decay=weight_decay,
+#                                                                   model_func=model_func, model_func1=model_func1,
+#                                                                   init_model=init_model, init_model1=init_model1,
+#                                                                   alpha_coef=alpha_coef, beta=beta, T=T,
+#                                                                   sch_step=1, sch_gamma=1,
+#                                                                   save_period=save_period,
+#                                                                   suffix=suffix, trial=False,
+#                                                                   data_path=data_path,
+#                                                                   lr_decay_per_round=lr_decay_per_round)
+#
+# print('FedTOGA')
+
+# epoch = 5
+# alpha_coef = 0.1
+# beta = 0.9
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# n_data_per_client = np.concatenate(data_obj.clnt_x, axis=0).shape[0] / n_client
+# n_iter_per_epoch = np.ceil(n_data_per_client / batch_size)
+# n_minibatch = (epoch * n_iter_per_epoch).astype(np.int64)
+
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedTOGA(
+#     data_obj=data_obj, act_prob=act_prob,
+#     learning_rate=learning_rate, batch_size=batch_size, epoch=epoch, n_minibatch=n_minibatch,
+#     com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+#     model_func=model_func, init_model=init_model, alpha_coef=alpha_coef, beta=beta,
+#     sch_step=1, sch_gamma=1, save_period=save_period, suffix=suffix, trial=False,
+#     data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+# last_100_acc_tst = [tst_cur_cld_perf[i][1] for i in range(com_amount - 100, com_amount)]
+# mean_acc_tst = np.mean(last_100_acc_tst)
+# var_acc_tst = np.var(last_100_acc_tst)
+#
+# # 将结果保存在一个txt文件中
+# with open('Folder/Accuracy/results_FedTOGA.txt', 'w') as f:
+#     f.write(f"{mean_acc_tst} ± {var_acc_tst}\n")
+#
+# print("Results saved to results.txt")
+#
+# # print('FedASK')
+#
+# # epoch = 2
+# # alpha_coef = 0.001
+# # learning_rate = 0.1
+# # print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# # beta = 0.2
+# #
+# # [avg_cld_mdls,  tst_cur_cld_perf] = train_FedASK(data_obj=data_obj, act_prob=act_prob,
+# #                                                                   learning_rate=learning_rate,
+# #                                                                   batch_size=batch_size, epoch=epoch,
+# #                                                                   com_amount=com_amount, print_per=print_per,
+# #                                                                   weight_decay=weight_decay,
+# #                                                                   model_func=model_func, init_model=init_model,
+# #                                                                   alpha_coef=alpha_coef, beta=beta,
+# #                                                                   sch_step=1, sch_gamma=1, save_period=save_period,
+# #                                                                   suffix=suffix, trial=False,
+# #                                                                   data_path=data_path,
+# #                                                                   lr_decay_per_round=lr_decay_per_round)
+#
+# # print('FedVRA')
+# #
+# # epoch = 5
+# # alpha_coef = 0.1
+# # learning_rate = 0.1
+# # print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# #
+# # [avg_cld_mdls,  tst_cur_cld_perf] = train_FedAvr(data_obj=data_obj, act_prob=act_prob,
+# #                                                                   learning_rate=learning_rate,
+# #                                                                   batch_size=batch_size, epoch=epoch,
+# #                                                                   com_amount=com_amount, print_per=print_per,
+# #                                                                   weight_decay=weight_decay,
+# #                                                                   model_func=model_func, init_model=init_model,
+# #                                                                   alpha_coef=alpha_coef,
+# #                                                                   sch_step=1, sch_gamma=1, save_period=save_period,
+# #                                                                   suffix=suffix, trial=False,
+# #                                                                   data_path=data_path,
+# #                                                                   lr_decay_per_round=lr_decay_per_round)
+#
+# print('FedSpeed')
+
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# rho = 0.1
+# #
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedSpeed(data_obj=data_obj, act_prob=act_prob,
+#                                                                     learning_rate=learning_rate,
+#                                                                     batch_size=batch_size, epoch=epoch,
+#                                                                     com_amount=com_amount, print_per=print_per,
+#                                                                     weight_decay=weight_decay,
+#                                                                     model_func=model_func, init_model=init_model,
+#                                                                     alpha_coef=alpha_coef, rho=rho,
+#                                                                     sch_step=1, sch_gamma=1,
+#                                                                     save_period=save_period,
+#                                                                     suffix=suffix, trial=False,
+#                                                                     data_path=data_path,
+#                                                                     lr_decay_per_round=lr_decay_per_round)
+# last_100_acc_tst = [tst_cur_cld_perf[i][1] for i in range(com_amount - 100, com_amount)]
+# mean_acc_tst = np.mean(last_100_acc_tst)
+# var_acc_tst = np.var(last_100_acc_tst)
+#
+# # 将结果保存在一个txt文件中
+# with open('Folder/Accuracy/results_FedSpeed.txt', 'w') as f:
+#     f.write(f"{mean_acc_tst} ± {var_acc_tst}\n")
+#
+# print("Results saved to results.txt")
+# #
+# print('FedSMOO')
+
+# [avg_cld_mdls, tst_cur_cld_perf] = train_FedSMOO(data_obj=data_obj, act_prob=act_prob,
+#                                                                    learning_rate=learning_rate,
+#                                                                    batch_size=batch_size, epoch=epoch,
+#                                                                    com_amount=com_amount, print_per=print_per,
+#                                                                    weight_decay=weight_decay,
+#                                                                    model_func=model_func, init_model=init_model,
+#                                                                    alpha_coef=alpha_coef, rho=rho,
+#                                                                    sch_step=1, sch_gamma=1,
+#                                                                    save_period=save_period,
+#                                                                    suffix=suffix, trial=False,
+#                                                                    data_path=data_path,
+#                                                                    lr_decay_per_round=lr_decay_per_round)
+#
+# print('FedDisco')
+
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedDisco(data_obj=data_obj, act_prob=act_prob,
+#                                                                     learning_rate=learning_rate,
+#                                                                     batch_size=batch_size, epoch=epoch,
+#                                                                     com_amount=com_amount, print_per=print_per,
+#                                                                     weight_decay=weight_decay,
+#                                                                     model_func=model_func, init_model=init_model,
+#                                                                     alpha_coef=alpha_coef,
+#                                                                     sch_step=1, sch_gamma=1,
+#                                                                     save_period=save_period,
+#                                                                     suffix=suffix, trial=False,
+#                                                                     data_path=data_path,
+#                                                                     lr_decay_per_round=lr_decay_per_round)
+
+# print('FedDC')
+
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+
+# n_data_per_client = np.concatenate(data_obj.clnt_x, axis=0).shape[0] / n_client
+# n_iter_per_epoch = np.ceil(n_data_per_client / batch_size)
+# n_minibatch = (epoch * n_iter_per_epoch).astype(np.int64)
+
+# [avg_cld_mdls, tst_cur_cld_perf] = train_FedDC(data_obj=data_obj, act_prob=act_prob,
+#                                                                  n_minibatch=n_minibatch,
+#                                                                  learning_rate=learning_rate, batch_size=batch_size,
+#                                                                  epoch=epoch,
+#                                                                  com_amount=com_amount, print_per=print_per,
+#                                                                  weight_decay=weight_decay,
+#                                                                  model_func=model_func, init_model=init_model,
+#                                                                  alpha_coef=alpha_coef,
+#                                                                  sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                  suffix=suffix, trial=False,
+#                                                                  data_path=data_path,
+#                                                                  lr_decay_per_round=lr_decay_per_round)
+
+# print('FedDyn')
+
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedDyn(data_obj=data_obj, act_prob=act_prob,
+#                                                                   learning_rate=learning_rate,
+#                                                                   batch_size=batch_size, epoch=epoch,
+#                                                                   com_amount=com_amount, print_per=print_per,
+#                                                                   weight_decay=weight_decay,
+#                                                                   model_func=model_func, init_model=init_model,
+#                                                                   alpha_coef=alpha_coef,
+#                                                                   sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                   suffix=suffix, trial=False,
+#                                                                   data_path=data_path,
+#                                                                   lr_decay_per_round=lr_decay_per_round)
+# # # exit(0)
+# # # ###
+# print('SCAFFOLD')
+
+# epoch = 5
+
+# n_data_per_client = np.concatenate(data_obj.clnt_x, axis=0).shape[0] / n_client
+# n_iter_per_epoch = np.ceil(n_data_per_client / batch_size)
+
+# n_minibatch = (epoch * n_iter_per_epoch).astype(np.int64)
+# learning_rate = 0.1
+# print_per = 5
+
+# [fed_mdls_sel,  tst_perf_sel] = train_SCAFFOLD(
+#     data_obj=data_obj, act_prob=act_prob,
+#     learning_rate=learning_rate, batch_size=batch_size, n_minibatch=n_minibatch,
+#     com_amount=com_amount, print_per=n_minibatch // 2, weight_decay=weight_decay,
+#     model_func=model_func, init_model=init_model,
+#     sch_step=1, sch_gamma=1, save_period=save_period, suffix=suffix,
+#     trial=False, data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+
+# ####
+# print('FedAvg')
+
+# epoch = 5
+# learning_rate = 0.1
+# print_per = 5
+
+# [fed_mdls_sel,  tst_perf_sel] = train_FedAvg(
+#     data_obj=data_obj, act_prob=act_prob,
+#     learning_rate=learning_rate, batch_size=batch_size, epoch=epoch,
+#     com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+#     model_func=model_func, init_model=init_model,
+#     sch_step=1, sch_gamma=1, save_period=save_period, suffix=suffix,
+#     trial=False, data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+
+# # ####
+# print('FedProx')
+
+# epoch = 5
+# learning_rate = 0.1
+# print_per = 5
+# alpha_coef = 0.1
+
+# [fed_mdls_sel, tst_perf_sel] = train_FedProx(
+#     data_obj=data_obj, act_prob=act_prob,
+#     learning_rate=learning_rate, batch_size=batch_size, epoch=epoch,
+#     com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+#     model_func=model_func, init_model=init_model, sch_step=1, sch_gamma=1,
+#     save_period=save_period, alpha_coef=alpha_coef, suffix=suffix, trial=False,
+#     data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+
+# print('FedLESAM_D')
+#
+# epoch = 5
+# learning_rate = 0.1
+# print_per = 5
+# alpha_coef = 0.1
+#
+# [fed_mdls_sel, tst_perf_sel] = train_FedLESAM_D(
+#     data_obj=data_obj, act_prob=act_prob, rho=0.1,
+#     learning_rate=learning_rate, batch_size=batch_size, epoch=epoch,
+#     com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+#     model_func=model_func, init_model=init_model, sch_step=1, sch_gamma=1,
+#     save_period=save_period, alpha_coef=alpha_coef, suffix=suffix, trial=False,
+#     data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+#
+# # print('FedLESAM_S')
+# #
+# # epoch = 5
+# # learning_rate = 0.1
+# # print_per = 5
+# # alpha_coef = 0.1
+# #
+# # [fed_mdls_sel, tst_perf_sel] = train_FedLESAM_S(
+# #     data_obj=data_obj, act_prob=act_prob, rho=0.1,
+# #     learning_rate=learning_rate, batch_size=batch_size, epoch=epoch,
+# #     com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+# #     model_func=model_func, init_model=init_model, sch_step=1, sch_gamma=1,
+# #     save_period=save_period, alpha_coef=alpha_coef, suffix=suffix, trial=False,
+# #     data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+#
+# print('FedLESAM')
+#
+# epoch = 5
+# learning_rate = 0.1
+# print_per = 5
+# alpha_coef = 0.1
+#
+# [fed_mdls_sel,  tst_perf_sel] = train_FedLESAM(
+#     data_obj=data_obj, act_prob=act_prob, rho=0.1,
+#     learning_rate=learning_rate, batch_size=batch_size, epoch=epoch,
+#     com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+#     model_func=model_func, init_model=init_model, sch_step=1, sch_gamma=1,
+#     save_period=save_period, alpha_coef=alpha_coef, suffix=suffix, trial=False,
+#     data_path=data_path, lr_decay_per_round=lr_decay_per_round)
+
+# print('FedFC')
+#
+# epoch = 5
+# alpha_coef = 0.1
+# rho = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+#
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedFC(data_obj=data_obj, act_prob=act_prob,
+#                                                                   learning_rate=learning_rate,
+#                                                                   batch_size=batch_size, epoch=epoch,
+#                                                                   com_amount=com_amount, print_per=print_per,
+#                                                                   weight_decay=weight_decay,
+#                                                                   model_func=model_func, init_model=init_model,
+#                                                                   alpha_coef=alpha_coef,rho=rho,
+#                                                                   sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                   suffix=suffix, trial=False,
+#                                                                   data_path=data_path,
+#                                                                     lr_decay_per_round=lr_decay_per_round)
+# print('A_FedPD')
+
+# epoch = 5
+# alpha_coef = 0.1
+# rho = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+
+# [avg_cld_mdls, tst_cur_cld_perf] = train_A_FedPD(data_obj=data_obj, act_prob=act_prob,
+#                                                                  learning_rate=learning_rate,
+#                                                                  batch_size=batch_size, epoch=epoch,
+#                                                                  com_amount=com_amount, print_per=print_per,
+#                                                                  weight_decay=weight_decay,
+#                                                                  model_func=model_func, init_model=init_model,
+#                                                                  alpha_coef=alpha_coef, rho=rho,
+#                                                                  sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                  suffix=suffix, trial=False,
+#                                                                  data_path=data_path,
+#                                                                  lr_decay_per_round=lr_decay_per_round)
+
+# print('FedCM')
+
+# epoch = 5
+
+# n_data_per_client = np.concatenate(data_obj.clnt_x, axis=0).shape[0] / n_client
+# n_iter_per_epoch = np.ceil(n_data_per_client / batch_size)
+
+# n_minibatch = (epoch * n_iter_per_epoch).astype(np.int64)
+# learning_rate = 0.1
+# alpha_coef = 0.1
+# print_per = 5
+
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedCM(data_obj=data_obj, act_prob=act_prob,
+#                                                                  learning_rate=learning_rate, batch_size=batch_size,
+#                                                                  n_minibatch=n_minibatch, epoch=epoch,
+#                                                                  com_amount=com_amount, print_per=print_per,
+#                                                                  weight_decay=weight_decay,
+#                                                                  model_func=model_func, init_model=init_model,
+#                                                                  alpha_coef=alpha_coef,
+#                                                                  sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                  suffix=suffix, trial=False,
+#                                                                  data_path=data_path,
+#                                                                  lr_decay_per_round=lr_decay_per_round)
+
+# print('FedGamma')
+
+# epoch = 5
+
+# n_data_per_client = np.concatenate(data_obj.clnt_x, axis=0).shape[0] / n_client
+# n_iter_per_epoch = np.ceil(n_data_per_client / batch_size)
+
+# n_minibatch = (epoch * n_iter_per_epoch).astype(np.int64)
+# learning_rate = 0.1
+# print_per = 5
+# rho = 0.1
+
+# [fed_mdls_sel,  tst_perf_sel] = train_FedGamma(data_obj=data_obj, act_prob=act_prob,
+#                                                             learning_rate=learning_rate, rho=rho,
+#                                                             batch_size=batch_size, n_minibatch=n_minibatch,
+#                                                             com_amount=com_amount, print_per=n_minibatch // 2,
+#                                                             weight_decay=weight_decay,
+#                                                             model_func=model_func, init_model=init_model,
+#                                                             sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                             suffix=suffix,
+#                                                             trial=False, data_path=data_path,
+#                                                             lr_decay_per_round=lr_decay_per_round)
+
+# print('MoFedSAM')
+
+# epoch = 5
+
+# n_data_per_client = np.concatenate(data_obj.clnt_x, axis=0).shape[0] / n_client
+# n_iter_per_epoch = np.ceil(n_data_per_client / batch_size)
+
+# n_minibatch = (epoch * n_iter_per_epoch).astype(np.int64)
+# learning_rate = 0.1
+# alpha_coef = 0.1
+# print_per = 5
+# rho = 0.1
+
+# [avg_cld_mdls, tst_cur_cld_perf] = train_MoFedSAM(data_obj=data_obj, act_prob=act_prob,
+#                                                                     learning_rate=learning_rate, rho=rho,
+#                                                                     batch_size=batch_size, n_minibatch=n_minibatch,
+#                                                                     epoch=epoch,
+#                                                                     com_amount=com_amount, print_per=print_per,
+#                                                                     weight_decay=weight_decay,
+#                                                                     model_func=model_func, init_model=init_model,
+#                                                                     alpha_coef=alpha_coef,
+#                                                                     sch_step=1, sch_gamma=1,
+#                                                                     save_period=save_period, suffix=suffix,
+#                                                                     trial=False,
+#                                                                     data_path=data_path,
+#                                                                     lr_decay_per_round=lr_decay_per_round)
+
+# print('FedA1')
+#
+# epoch = 5
+# alpha_coef = 0.1
+# learning_rate = 0.1
+# print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+# kd_T = 4.0
+#
+# [avg_cld_mdls,  tst_cur_cld_perf] = train_FedA1(data_obj=data_obj, act_prob=act_prob,
+#                                                                  learning_rate=learning_rate, batch_size=batch_size,
+#                                                                  epoch=epoch, rho=0.1,
+#                                                                  com_amount=com_amount, print_per=print_per,
+#                                                                  weight_decay=weight_decay,
+#                                                                  model_func=model_func, init_model=init_model,
+#                                                                  alpha_coef=alpha_coef,
+#                                                                  sch_step=1, sch_gamma=1, save_period=save_period,
+#                                                                  suffix=suffix, trial=False,
+#                                                                  data_path=data_path,
+#                                                                  lr_decay_per_round=lr_decay_per_round)
+
+'''
+print('FedDG')
+#
+epoch = 5
+alpha_coef = 0.1
+learning_rate = 0.1
+print_per = max(1, epoch // 2)  # Ensure print_per is at least 1 to avoid division by zero
+beta = 0.1
+train_FedDG(
+    data_obj=data_obj, act_prob=act_prob,
+    learning_rate=learning_rate, batch_size=batch_size, epoch=epoch,
+    com_amount=com_amount, print_per=print_per, weight_decay=weight_decay,
+    model_func=model_func, init_model=init_model, alpha_coef=alpha_coef, beta=beta,
+    sch_step=1, sch_gamma=1, save_period=save_period, suffix=suffix, trial=False,
+    data_path=data_path, lr_decay_per_round=lr_decay_per_round, sim_gamma=0.1)  
+'''
+
+print('FedCVC')
+
+epoch = 5
+alpha_coef = 0.1
+rho = 0.1
+learning_rate = 0.1
+print_per = epoch // 2
+beta = 0.2
+
+[avg_cld_mdls, tst_cur_cld_perf] = train_FedCVC(data_obj=data_obj, act_prob=act_prob,
+                                                learning_rate=learning_rate,
+                                                batch_size=batch_size, epoch=epoch, beta=beta,
+                                                com_amount=com_amount, print_per=print_per,
+                                                weight_decay=weight_decay,
+                                                model_func=model_func, init_model=init_model,
+                                                alpha_coef=alpha_coef, rho=rho,
+                                                sch_step=1, sch_gamma=1, save_period=save_period,
+                                                suffix=suffix, trial=False,
+                                                data_path=data_path,
+                                                lr_decay_per_round=lr_decay_per_round)
+# Get last 100 rounds or all rounds if less than 100
+start_round = max(0, com_amount - 100)
+last_100_acc_tst = [tst_cur_cld_perf[i][1] for i in range(start_round, com_amount)]
+mean_acc_tst = np.mean(last_100_acc_tst)
+var_acc_tst = np.var(last_100_acc_tst)
+
+# # 将结果保存在一个txt文件中
+os.makedirs('Folder/Accuracy', exist_ok=True)
+with open('Folder/Accuracy/results_FedFC.txt', 'w') as f:
+    f.write(f"{mean_acc_tst} ± {var_acc_tst}\n")
+
+print("Results saved to results.txt")
+
+print("FedCVC_SGD")
+[avg_cld_mdls, tst_cur_cld_perf] = train_FedCVC_SGD(data_obj=data_obj, act_prob=act_prob,
+                                                    learning_rate=learning_rate,
+                                                    batch_size=batch_size, epoch=epoch, beta=beta,
+                                                    com_amount=com_amount, print_per=print_per,
+                                                    weight_decay=weight_decay,
+                                                    model_func=model_func, init_model=init_model,
+                                                    alpha_coef=alpha_coef, rho=rho,
+                                                    sch_step=1, sch_gamma=1, save_period=save_period,
+                                                    suffix=suffix, trial=False,
+                                                    data_path=data_path,
+                                                    lr_decay_per_round=lr_decay_per_round)
+
+print('A_FedPD')
+
+alpha_coef = 0.1
+rho = 0.1
+learning_rate = 0.1
+print_per = epoch // 2
+
+[avg_cld_mdls, tst_cur_cld_perf] = train_A_FedPD(data_obj=data_obj, act_prob=act_prob,
+                                                 learning_rate=learning_rate,
+                                                 batch_size=batch_size, epoch=epoch,
+                                                 com_amount=com_amount, print_per=print_per,
+                                                 weight_decay=weight_decay,
+                                                 model_func=model_func, init_model=init_model,
+                                                 alpha_coef=alpha_coef, rho=rho,
+                                                 sch_step=1, sch_gamma=1, save_period=save_period,
+                                                 suffix=suffix, trial=False,
+                                                 data_path=data_path,
+                                                 lr_decay_per_round=lr_decay_per_round)
+
+print('A_FedPD_SGD')
+
+alpha_coef = 0.1
+rho = 0.1
+learning_rate = 0.1
+print_per = epoch // 2
+
+[avg_cld_mdls, tst_cur_cld_perf] = train_A_FedPD_SGD(data_obj=data_obj, act_prob=act_prob,
+                                                     learning_rate=learning_rate,
+                                                     batch_size=batch_size, epoch=epoch,
+                                                     com_amount=com_amount, print_per=print_per,
+                                                     weight_decay=weight_decay,
+                                                     model_func=model_func, init_model=init_model,
+                                                     alpha_coef=alpha_coef, rho=rho,
+                                                     sch_step=1, sch_gamma=1, save_period=save_period,
+                                                     suffix=suffix, trial=False,
+                                                     data_path=data_path,
+                                                     lr_decay_per_round=lr_decay_per_round)
+
+print('B_FedPD')
+
+alpha_coef = 0.1
+rho = 0.1
+learning_rate = 0.1
+print_per = epoch // 2
+
+[avg_cld_mdls, tst_cur_cld_perf] = train_B_FedPD(data_obj=data_obj, act_prob=act_prob,
+                                                 learning_rate=learning_rate,
+                                                 batch_size=batch_size, epoch=epoch, beta=beta,
+                                                 com_amount=com_amount, print_per=print_per,
+                                                 weight_decay=weight_decay,
+                                                 model_func=model_func, init_model=init_model,
+                                                 alpha_coef=alpha_coef, rho=rho,
+                                                 sch_step=1, sch_gamma=1, save_period=save_period,
+                                                 suffix=suffix, trial=False,
+                                                 data_path=data_path,
+                                                 lr_decay_per_round=lr_decay_per_round)
+
+print('B_FedPD_SGD')
+
+alpha_coef = 0.1
+rho = 0.1
+learning_rate = 0.1
+print_per = epoch // 2
+
+[avg_cld_mdls, tst_cur_cld_perf] = train_B_FedPD_SGD(data_obj=data_obj, act_prob=act_prob,
+                                                     learning_rate=learning_rate,
+                                                     batch_size=batch_size, epoch=epoch, beta=beta,
+                                                     com_amount=com_amount, print_per=print_per,
+                                                     weight_decay=weight_decay,
+                                                     model_func=model_func, init_model=init_model,
+                                                     alpha_coef=alpha_coef, rho=rho,
+                                                     sch_step=1, sch_gamma=1, save_period=save_period,
+                                                     suffix=suffix, trial=False,
+                                                     data_path=data_path,
+                                                     lr_decay_per_round=lr_decay_per_round)
